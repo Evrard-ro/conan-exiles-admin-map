@@ -1,187 +1,54 @@
-# Conan Exiles Admin Map
+# Conan Exiles Admin Map — Simple Version
 
-An admin dashboard for Conan Exiles servers — view players, structures and thralls on an interactive map.
-
-![https://germix.net/conan-exiles-admin-map.jpg](https://germix.net/conan-exiles-admin-map.jpg)
+Clean, fast rebuild based on the original germanrcuriel approach, with tabbed filters, player list, and clan filter.
 
 ## Features
 
-- Interactive map with support for both **Exiled Lands** and **Isle of Siptah**
-- Markers for all major entity types:
-  - Players (online players highlighted)
-  - Pets
-  - Thralls
-  - Buildings (Foundations)
-  - Crafting placeables
-  - Altars
-  - Thrones
-  - Animal Pens
-  - Bedrolls / Beds
-  - Campfires / Bonfires
-  - Chests
-  - Map rooms
-  - Trebuchets
-  - Vaults
-  - Water wells
-  - Wheels of Pain
-  - Fish traps / Shellfish traps
-  - All Pippi placeables & Thespians
-- **Multi-server support** — manage multiple Conan Exiles servers from one dashboard
-- **Snapshot caching** — data is loaded on demand (Refresh button); the server never polls `game.db` automatically
-- **Per-user server access** — restrict each user account to specific servers
-- **Global search** (Ctrl+F) — find any marker by name
-- **Clan panel** — list of guilds with member counts and activity indicators
-- **Marker tooltips** with tier/alpha badges and one-click `TeleportPlayer` command
-- Filter markers by guild or show lone players
-- Switch between Exiled Lands and Isle of Siptah maps
-- Dark fantasy sidebar UI
-- Fast tile loading via WebP tiles and long-term browser caching
-- Password-protect access via config file (Basic Auth)
-- **System tray icon** — stop the server from the tray without Task Manager
-- **Browser auto-opens** on startup
+- Fast Leaflet map (no clustering)
+- Switch between **Exiled Lands (EL)** and **Isle of Siptah (SI)**
+- Tabbed sidebar: Filters / Player List / Clan Filter
+- Click any marker to copy a `TeleportPlayer x y z` command
+- Age filter
+- Refresh button
+- Reads `game_0.db` via better-sqlite3
 
-## Installation
+## Quick start
 
-1. Grab the latest `.zip` from the [Releases](https://github.com/Evrard-ro/conan-exiles-admin-map/releases) page.
-2. Unzip anywhere convenient (does **not** need to be next to `game.db`).
-3. Edit `conan-exiles-admin-map.ini` — set database paths, port, language and optional credentials.
-4. Run `conan-exiles-admin-map.exe` — the browser opens automatically and a tray icon appears.
-5. Click the **Servers** button (🖥) in the sidebar, then press **Refresh** to load data from the database.
-6. To stop the server use the tray icon → **Stop server** (or close from Task Manager if needed).
-
-### Configuration (`conan-exiles-admin-map.ini`)
-
-#### Single server (minimal)
-
-```ini
-[SETTINGS]
-language = en       ; en or es
-port     = 3001
-
-[SERVER_server1]
-name             = My Server
-database         = C:/ConanExiles/Saved/game.db
-refresh_cooldown = 300              ; seconds between manual refreshes
-```
-
-#### Multiple servers with access control
-
-```ini
-[SETTINGS]
-language = en
-port     = 3001
-
-[SERVER_pve]
-name             = PvE Server
-database         = C:/Servers/pve/game.db
-refresh_cooldown = 300
-
-[SERVER_pvp]
-name             = PvP Server
-database         = C:/Servers/pvp/game.db
-refresh_cooldown = 300
-
-[USERS]
-; Format:  username = password:server1,server2
-; Use * to grant access to all servers.
-superadmin = secretpass:*
-pvp_admin  = pvppass:pvp
-pve_admin  = pvepass:pve
-; Omit [USERS] section entirely to disable authentication.
-```
-
-**Notes:**
-- Database paths use forward slashes. Backslashes are also accepted.
-- `refresh_cooldown` defaults to 300 seconds when omitted.
-- The old `[CONAN_EXILES]` section is still supported for backward compatibility (treated as a single server named `server1`).
-
-### How data loading works
-
-The app does **not** read `game.db` on page load. Instead:
-
-1. Open the **Servers** panel (🖥 in the sidebar).
-2. Click **Refresh** next to the server whose data you want to update.
-3. The snapshot is saved to a `snapshots/` folder so subsequent startups load instantly without hitting the database.
-
-## Development
-
-Requirements: Node.js 24+
+1. Clone the repo
+2. Edit `conan-exiles-admin-map.ini` and set the full path to your `game_0.db`
+3. Install and run:
 
 ```bash
 npm install
-npm start        # transpile + run via babel-node on port 3001
-npm test         # run test suite
+npm start
 ```
 
-Place a `conan-exiles-admin-map.ini` (or point it at a real `game.db`) in the project root before starting.
+Open http://localhost:3001
 
-### Build Windows .exe
+## Tiles
 
-Requires bash / WSL:
+Place map tiles here (WebP):
 
-```bash
-npm run build    # outputs build/conan-exiles-admin-map-vX.Y.Z.zip
+- Exiled Lands: `public/assets/tiles/{z}/{x}/{y}.webp`
+- Isle of Siptah: `public/assets/tiles-siptah/{z}/{x}/{y}.webp`
+
+You can copy them from the Evrard-ro repo or use your own high-quality set.
+
+## Config
+
+`conan-exiles-admin-map.ini`:
+
+```ini
+database = /full/path/to/ConanSandbox/Saved/game_0.db
 ```
 
-After building, edit `build/conan-exiles-admin-map.ini` to point `database` at your actual `game.db` before running the exe.
+## API
 
-## Changelog
+- `/api/all`
+- `/api/players`
+- `/api/buildings`
+- `/api/thralls`
+- `/api/chests`
+- `/api/altars`
 
-#### v0.4.3 (September 2026)
-
-- **Drastic map loading speedup** — fixed `minNativeZoom` configuration bug in Leaflet so zoom 2 loads only 16 tiles instead of thousands; enabled tile memory buffer (`keepBuffer: 2`) and removed `updateWhenIdle` pan lag.
-- **Local offline vendor assets** — bundled Leaflet, MarkerCluster, jQuery, Toastr, and Clipboard locally in `public/assets/vendor/`; removed external CDN dependencies and made Google Fonts non-blocking for full offline/intranet support.
-- **Database & Query fixes**:
-  - Fixed `players` query join with `account` table (`account.id = characters.playerId`); restored real online player indicator and real 64-bit Steam IDs (`platformId`).
-  - Added dancers and entertainers (`EntertainerHumanoidNPC`) to the `thralls` layer.
-  - Added mount companions (`Mounts`: horses, camels, rhinos) to the `pets` layer.
-  - Added 5-second busy timeout to SQLite connections to prevent lock errors while the game server is committing transactions.
-- **Security & Stability**:
-  - Protected HTTP Basic Auth against timing attacks using `crypto.timingSafeEqual`.
-  - Non-blocking snapshot refresh: yields event loop between queries to maintain server responsiveness.
-  - Fixed server access permission check for wildcard (`*`) anywhere in user permissions.
-  - Escaped single quotes in `escapeHtml` to prevent inline attribute injection.
-  - Added graceful `EADDRINUSE` error message if port is already taken.
-  - Removed obsolete 2018 SQLite native binary from repository.
-
-#### v0.4.2 (June 2026)
-
-- **Multi-server support** — define any number of `[SERVER_<id>]` sections; switch between them from the new Servers panel
-- **Snapshot-based data loading** — data is read from `game.db` only when you click Refresh; snapshots are cached to disk so restarts are instant
-- **Per-user server access control** — `[USERS]` entries now support `user = pass:server1,server2` syntax; use `*` for full access
-- **Configurable refresh cooldown** per server (`refresh_cooldown` in seconds)
-- Servers panel with live status (last updated time) and per-server Refresh button
-- Fixed exe build: `better_sqlite3.node` is now correctly bundled for Node 24
-
-#### v0.4.1 (June 2026)
-
-- System tray icon with "Open in browser" and "Stop server" actions
-- Browser opens automatically on startup
-
-#### v0.4.0 (June 2026)
-
-- Added Isle of Siptah map support with calibrated coordinates
-- Added Thralls layer
-- Global search with Ctrl+F and result navigation
-- Clan panel with member counts, activity indicators and sorting
-- Marker tooltips with tier/alpha badges and teleport hint
-- Dark fantasy sidebar UI — removed Bootstrap dependency
-- Converted all map tiles from PNG to WebP (~30–50% smaller)
-- Regenerated zoom 2–5 tiles from zoom-6 source for coordinate accuracy
-- 365-day browser cache for tile assets
-- GitHub Actions release workflow (builds Windows .exe automatically)
-
-#### v0.2.0 (November 2018)
-
-- Added more structure filters: Altars, Animal pens, Chests, Map rooms, Trebuchets, Vaults, Water wells, All Crafting Placeables, All Pippi Placeables
-- Removed player/guild id from legend
-
-#### v0.1.0 (October 2018)
-
-- Spanish (es) and English (en) translations
-- Basic Auth support
-- Config file for language, port, database path and users
-
-#### v0.0.1 (October 2018)
-
-- First release
+This version is intentionally small and fast.

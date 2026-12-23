@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Conan Exiles Admin Map (Simple)</title>
+  <meta name="viewport" content="initial-scale=1.0, user-scalable=no"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #110a03; color: #d4b896; font-family: Georgia, serif; }
+    #app { display: flex; height: 100vh; }
+    #sidebar { width: 320px; background: #110a03; border-right: 1px solid #4a2e10; display: flex; flex-direction: column; }
+    #tabs { display: flex; border-bottom: 1px solid #4a2e10; }
+    .tab { flex: 1; padding: 8px 4px; text-align: center; background: #1a0d04; color: #7a5a2a; cursor: pointer; border: none; border-right: 1px solid #4a2e10; font-size: 12px; }
+    .tab:last-child { border-right: none; }
+    .tab.active { background: #4a2e10; color: #d4b896; }
+    #tab-content { flex: 1; overflow-y: auto; padding: 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    #map { flex: 1; }
+    .section { font-size: 12px; color: #7a5a2a; margin: 12px 0 4px; }
+    .filter-btn { display: block; width: 100%; margin: 3px 0; padding: 5px 8px; background: #1a0d04; border: 1px solid #4a2e10; color: #d4b896; cursor: pointer; text-align: left; font-size: 13px; }
+    .filter-btn.active { background: #4a2e10; color: #fff; }
+    .refresh-btn { margin: 8px 12px; padding: 6px 12px; background: #4a2e10; border: 1px solid #c8860a; color: #d4b896; cursor: pointer; }
+    .lastupdate { font-size: 11px; color: #7a5a2a; padding: 0 12px 8px; }
+    #player-list td { padding: 3px 4px; border-bottom: 1px solid #2a1a0a; }
+    .clan-item { display: flex; align-items: center; padding: 6px 0; border-bottom: 1px solid #2a1a0a; cursor: pointer; }
+    .clan-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
+    .clan-name { flex: 1; }
+    .clan-count { background: #4a2e10; color: #d4b896; padding: 1px 6px; border-radius: 8px; font-size: 11px; }
+    .clan-act { font-size: 11px; color: #7a5a2a; margin-left: 18px; }
+    .clan-act.green { color: #6a9a5a; }
+    .clan-act.yellow { color: #c8a85a; }
+    .clan-act.grey { color: #7a5a2a; }
+  </style>
+</head>
+<body onload="init()">
+  <div id="app">
+    <div id="sidebar">
+      <div id="tabs">
+        <button class="tab active" data-tab="filters">Filters</button>
+        <button class="tab" data-tab="players">Player List</button>
+        <button class="tab" data-tab="clans">Clan Filter</button>
+      </div>
+      <div id="tab-content">
+        <div id="panel-filters" class="tab-panel active">
+          <div class="section">BUILDINGS</div>
+          <button class="filter-btn" onclick="loadFilter('crafting')">All Crafting Placeables</button>
+          <button class="filter-btn" onclick="loadFilter('altars')">Altars</button>
+          <button class="filter-btn" onclick="loadFilter('thrones')">Thrones</button>
+          <button class="filter-btn" onclick="loadFilter('animalpens')">Animal Pens</button>
+          <button class="filter-btn" onclick="loadFilter('beds')">Bedrolls / Beds</button>
+          <button class="filter-btn" onclick="loadFilter('buildings')">Buildings (Foundation groups)</button>
+          <button class="filter-btn" onclick="loadFilter('campfires')">Bonfires / Campfires</button>
+          <button class="filter-btn" onclick="loadFilter('chests')">Chests</button>
+          <button class="filter-btn" onclick="loadFilter('maprooms')">Map Rooms</button>
+          <button class="filter-btn" onclick="loadFilter('trebuchets')">Trebuchets</button>
+          <button class="filter-btn" onclick="loadFilter('vaults')">Vaults</button>
+          <button class="filter-btn" onclick="loadFilter('waterwells')">Water Wells</button>
+          <button class="filter-btn" onclick="loadFilter('wheelsofpain')">Wheels of Pain</button>
+          <div class="section">SHELLFISH TRAPS</div>
+          <button class="filter-btn" onclick="loadFilter('crabpots')">Shellfish Traps</button>
+          <button class="filter-btn" onclick="loadFilter('fishnets')">Fish Traps</button>
+          <div class="section">PLAYERS</div>
+          <button class="filter-btn" onclick="loadFilter('players')">Players</button>
+          <button class="filter-btn" onclick="loadFilter('pets')">Pets</button>
+          <button class="filter-btn" onclick="loadFilter('thralls')">Thralls</button>
+          <div class="section">AGE FILTER</div>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <input id="age-days" type="number" min="0" placeholder="days" style="width:70px;padding:4px;background:#1a0d04;border:1px solid #4a2e10;color:#d4b896;" />
+            <button class="filter-btn" style="width:auto;padding:4px 8px;" onclick="applyAgeFilter()">Apply</button>
+          </div>
+        </div>
+        <div id="panel-players" class="tab-panel">
+          <input id="player-search" placeholder="Search player or guild…" style="width:100%;padding:6px;margin-bottom:8px;background:#1a0d04;border:1px solid #4a2e10;color:#d4b896;" />
+          <table style="width:100%;font-size:12px;border-collapse:collapse;">
+            <thead>
+              <tr style="color:#7a5a2a;text-align:left;">
+                <th style="padding:4px;">Player</th>
+                <th style="padding:4px;">Guild</th>
+                <th style="padding:4px;">Rank</th>
+                <th style="padding:4px;">Level</th>
+                <th style="padding:4px;">Last Login</th>
+              </tr>
+            </thead>
+            <tbody id="player-list"></tbody>
+          </table>
+        </div>
+        <div id="panel-clans" class="tab-panel">
+          <input id="clan-search" placeholder="Search…" style="width:100%;padding:6px;margin-bottom:8px;background:#1a0d04;border:1px solid #4a2e10;color:#d4b896;" />
+          <div style="display:flex;gap:4px;margin-bottom:8px;">
+            <button class="filter-btn" style="flex:1;text-align:center;" onclick="setClanSort('count')">BY COUNT</button>
+            <button class="filter-btn" style="flex:1;text-align:center;" onclick="setClanSort('name')">BY NAME</button>
+            <button class="filter-btn" style="flex:1;text-align:center;" onclick="setClanSort('activity')">BY ACTIVITY</button>
+          </div>
+          <div id="clan-list"></div>
+        </div>
+      </div>
+      <div>
+        <button class="refresh-btn" onclick="refreshData()">Refresh</button>
+        <div class="lastupdate">Last update: <span class="lastupdate"></span></div>
+        <div style="padding:0 12px 12px;">
+          <button class="filter-btn map-btn active" data-map="exiledlands" onclick="setMap('exiledlands')">EL</button>
+          <button class="filter-btn map-btn" data-map="siptah" onclick="setMap('siptah')">SI</button>
+        </div>
+      </div>
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+  <script src="assets/scripts/map.js"></script>
+  <script>
+    $('.tab').on('click', function () {
+      var tab = $(this).data('tab')
+      $('.tab').removeClass('active')
+      $(this).addClass('active')
+      $('.tab-panel').removeClass('active')
+      $('#panel-' + tab).addClass('active')
+      if (tab === 'players') loadPlayerList()
+      if (tab === 'clans') loadClanList()
+    })
+    $('#player-search').on('input', function () { loadPlayerList() })
+    $('#clan-search').on('input', function () { loadClanList() })
+  </script>
+</body>
+</html>
