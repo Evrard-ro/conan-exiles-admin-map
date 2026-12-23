@@ -39,7 +39,16 @@ You can copy them from the Evrard-ro repo or use your own high-quality set.
 `conan-exiles-admin-map.ini`:
 
 ```ini
-database = /full/path/to/ConanSandbox/Saved/game_0.db
+[SETTINGS]
+language = en
+port = 3001
+
+[CONAN_EXILES]
+database = game_0.db
+
+[USERS]
+; Leave this section empty or delete it to disable login
+superadmin = secretpass
 ```
 
 ## API
