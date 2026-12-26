@@ -69,3 +69,4 @@ app.use('/assets/tiles-siptah', express.static('/tmp/conan-admin-map/public/asse
 app.listen(PORT, () => {
   console.log(`Simple Admin Map running at http://localhost:${PORT}`)
 })
+
