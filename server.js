@@ -18,35 +18,61 @@ if (fs.existsSync(iniPath)) {
 console.log('Using database:', dbPath)
 
 const queries = {
-  all: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and (ap.class like '%BP_PL_Altar%' or ap.class like '%BP_PL_Bed_%' or ap.class like '%BP_PL_Bedroll_%' or ap.class like '%BP_PL_Chair_Throne%' or ap.class like '%BP_PL_Crafting%' or ap.class like '%BuildFoundation%' or ap.class like '%BuildTriangleFoundation%' or ap.class like '%BP_PL_Chest%' or ap.class like '%BP_PL_Maproom%' or ap.class like '%BP_PL_Water_Well%' or ap.class like '%BP_PL_WorkStation%' or ap.class like '%Trebuchet_V2%' or ap.class like '%Pippi%')`,
-  crafting: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Crafting%'`,
-  altars: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Altar%'`,
-  thrones: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Chair_Throne%'`,
-  animalpens: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Crafting_Station_AnimalPen%'`,
-  beds: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and (ap.class like '%BP_PL_Bedroll_%' or ap.class like '%BP_PL_Bed_%')`,
-  buildings: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and (ap.class like '%BuildFoundation%' or ap.class like '%BuildTriangleFoundation%')`,
-  campfires: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and (ap.class like '%BP_PL_Crafting_CampFire%' or ap.class like '%BP_PL_Crafting_Bonfire%')`,
-  chests: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Chest%'`,
-  maprooms: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Maproom%'`,
-  trebuchets: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%Trebuchet_V2%'`,
-  vaults: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Chest_Vault%'`,
-  waterwells: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Water_Well%'`,
-  wheelsofpain: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%wheelofpain%'`,
-  crabpots: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Crafting_CrabPot%'`,
-  fishnets: `select ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id from buildings as b left outer join actor_position as ap on b.object_id = ap.id left outer join guilds as g on g.guildid = b.owner_id left outer join characters as c on c.id = b.owner_id where b.owner_id > 0 and ap.class like '%BP_PL_Crafting_FishNet%'`,
-  players: `select c.id as char_id, c.char_name, g.name as guild_name, g.guildid as guild_id, case c.rank WHEN '3' then 'Guild master' WHEN '2' then 'Officer' WHEN '1' then 'Member' WHEN '0' then 'Recruit' ELSE c.rank END as rank, c.level as level, datetime(c.lastTimeOnline, 'unixepoch') as last_online, ap.x, ap.y, ap.z from characters as c left outer join actor_position as ap on c.id = ap.id left outer join guilds as g on g.guildid = c.guild order by last_online desc`,
-  pets: `select ap.x, ap.y, ap.z, petname.value as name, petinfo.value as info, petowner.value as owner from actor_position as ap left outer join properties as petname on petname.object_id = ap.id and petname.name like '%petname' left outer join properties as petinfo on petinfo.object_id = ap.id and petinfo.name like '%thrallinfo' left outer join properties as petowner on petowner.object_id = ap.id and petowner.name like '%owner%' where ap.class like '%wildlife%pet%' or ap.class like '%pict_wildlife%'`,
-  thralls: `select ap.x, ap.y, ap.z, c.char_name, c.id as char_id, g.name as guild_name, g.guildid as guild_id, p.owner_id from properties as p left outer join actor_position as ap on p.object_id = ap.id left outer join characters as c on c.id = p.owner_id left outer join guilds as g on g.guildid = p.owner_id where p.name = 'BP_NPCCharacter_C'`
+  all: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id, b.owner_id
+        FROM buildings b
+        LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id
+        LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND ap.x IS NOT NULL`,
+  altars: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND ap.class LIKE '%BP_PL_Altar%'`,
+  animalpens: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND ap.class LIKE '%AnimalPen%'`,
+  buildings: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND (ap.class LIKE '%BuildFoundation%' OR ap.class LIKE '%BuildTriangleFoundation%')`,
+  beds: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND (ap.class LIKE '%Bedroll%' OR ap.class LIKE '%Bed_%')`,
+  campfires: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND (ap.class LIKE '%Bonfire%' OR ap.class LIKE '%CampFire%')`,
+  chests: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND ap.class LIKE '%Chest%' AND ap.class NOT LIKE '%Vault%'`,
+  crafting: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND ap.class LIKE '%BP_PL_Crafting%'`,
+  maprooms: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND ap.class LIKE '%Maproom%'`,
+  thrones: `SELECT ap.class, ap.x, ap.y, ap.z, g.name as guild_name, g.guildid as guild_id, c.char_name, c.id as char_id
+        FROM buildings b LEFT JOIN actor_position ap ON b.object_id = ap.id
+        LEFT JOIN guilds g ON g.guildid = b.owner_id LEFT JOIN characters c ON c.id = b.owner_id
+        WHERE b.owner_id > 0 AND ap.class LIKE '%Throne%'`,
+  players: `SELECT c.char_name, c.level, c.lastTimeOnline, g.name as guild_name, g.guildid as guild_id FROM characters c LEFT JOIN guilds g ON g.guildid = c.guild WHERE c.char_name IS NOT NULL`,
+  clans: `SELECT guildid, name FROM guilds WHERE name IS NOT NULL ORDER BY name`
 }
 
 function runQuery(sql) {
-  if (!fs.existsSync(dbPath)) {
-    return { error: 'Database not found: ' + dbPath, data: [] }
-  }
-  const db = new Database(dbPath, { readonly: true, timeout: 5000 })
+  if (!fs.existsSync(dbPath)) return { error: 'Database not found', data: [] }
+  const db = new Database(dbPath, { readonly: true, timeout: 15000 })
   try {
     const rows = db.prepare(sql).all()
     return { data: rows, update: new Date().toISOString() }
+  } catch (err) {
+    console.error('Query error:', err.message)
+    return { error: err.message, data: [] }
   } finally {
     db.close()
   }
@@ -63,10 +89,14 @@ app.get('/api/:kind', (req, res) => {
 })
 
 app.use(express.static(path.join(__dirname, 'public')))
-app.use('/assets/tiles', express.static('/tmp/conan-admin-map/public/assets/tiles'))
-app.use('/assets/tiles-siptah', express.static('/tmp/conan-admin-map/public/assets/tiles-siptah'))
+app.use(express.static(__dirname))
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'))
+})
 
 app.listen(PORT, () => {
-  console.log(`Simple Admin Map running at http://localhost:${PORT}`)
+  console.log(`Admin Map running at http://localhost:${PORT}`)
 })
+
 
