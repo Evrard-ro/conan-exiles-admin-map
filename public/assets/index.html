@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Conan Exiles Admin Map</title>
+  <meta name="viewport" content="initial-scale=1.0, user-scalable=no"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #110a03; color: #d4b896; font-family: Georgia, serif; }
+    #app { display: flex; height: 100vh; }
+    #sidebar { width: 280px; background: #110a03; border-right: 1px solid #4a2e10; display: flex; flex-direction: column; overflow: hidden; }
+    #tabs { display: flex; border-bottom: 1px solid #4a2e10; flex-shrink: 0; }
+    .tab { flex: 1; padding: 10px 4px; text-align: center; background: #1a0d04; color: #7a5a2a; cursor: pointer; border: none; border-right: 1px solid #4a2e10; font-size: 11px; }
+    .tab:last-child { border-right: none; }
+    .tab.active { background: #4a2e10; color: #d4b896; }
+    #tab-content { flex: 1; overflow-y: auto; padding: 10px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .filter-btn { display: block; width: 100%; text-align: left; background: #1a0d04; color: #d4b896; border: 1px solid #4a2e10; padding: 6px 8px; margin-bottom: 4px; cursor: pointer; font-size: 12px; }
+    .filter-btn:hover, .filter-btn.active { background: #4a2e10; }
+    #map { flex: 1; }
+    .map-switch { display: flex; border-top: 1px solid #4a2e10; }
+    .map-btn { flex: 1; padding: 8px; background: #1a0d04; color: #7a5a2a; border: none; cursor: pointer; }
+    .map-btn.active { background: #4a2e10; color: #d4b896; }
+    .clan-item { display: flex; align-items: center; padding: 4px 0; font-size: 12px; }
+    .clan-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    input { background: #1a0d04; color: #d4b896; border: 1px solid #4a2e10; padding: 4px 6px; width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+    .lastupdate { font-size: 10px; color: #7a5a2a; padding: 6px; text-align: center; }
+    .refresh-btn { background: #4a2e10; color: #d4b896; border: 1px solid #7a5a2a; padding: 6px 12px; cursor: pointer; margin: 6px; }
+  </style>
+</head>
+<body onload="init()">
+  <div id="app">
+    <div id="sidebar">
+      <div id="tabs">
+        <button class="tab active" data-tab="filters">Filters</button>
+        <button class="tab" data-tab="players">Players</button>
+        <button class="tab" data-tab="clans">Clans</button>
+      </div>
+      <div id="tab-content">
+        <div id="panel-filters" class="tab-panel active">
+          <button class="filter-btn" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="altars">Altars</button>
+          <button class="filter-btn" data-filter="animalpens">Animal Pens</button>
+          <button class="filter-btn" data-filter="buildings">Buildings</button>
+          <button class="filter-btn" data-filter="beds">Beds</button>
+          <button class="filter-btn" data-filter="campfires">Campfires</button>
+          <button class="filter-btn" data-filter="chests">Chests</button>
+          <button class="filter-btn" data-filter="crafting">Crafting</button>
+          <button class="filter-btn" data-filter="maprooms">Map Rooms</button>
+          <button class="filter-btn" data-filter="thrones">Thrones</button>
+        </div>
+        <div id="panel-players" class="tab-panel">
+          <input type="text" id="player-search" placeholder="Search players...">
+          <div id="player-list"></div>
+        </div>
+        <div id="panel-clans" class="tab-panel">
+          <input type="text" id="clan-search" placeholder="Search clans...">
+          <div id="clan-list"></div>
+        </div>
+      </div>
+      <button class="refresh-btn" onclick="refreshData()">Refresh</button>
+      <div class="lastupdate"></div>
+      <div class="map-switch">
+        <button class="map-btn active" data-map="exiledlands">EL</button>
+        <button class="map-btn" data-map="siptah">SI</button>
+      </div>
+    </div>
+    <div id="map"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+  <script src="assets/scripts/map.js"></script>
+  <script>
+    $('.tab').on('click', function() {
+      var tab = $(this).data('tab')
+      $('.tab').removeClass('active')
+      $(this).addClass('active')
+      $('.tab-panel').removeClass('active')
+      $('#panel-' + tab).addClass('active')
+      if (tab === 'players') loadPlayerList()
+      if (tab === 'clans') loadClanList()
+    })
+    $('.filter-btn').on('click', function() {
+      $('.filter-btn').removeClass('active')
+      $(this).addClass('active')
+      loadFilter($(this).data('filter'))
+    })
+    $('.map-btn').on('click', function() {
+      setMap($(this).data('map'))
+    })
+    $('#player-search').on('input', loadPlayerList)
+    $('#clan-search').on('input', loadClanList)
+  </script>
+</body>
+</html>
